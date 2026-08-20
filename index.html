@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="der die das">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#f7d047">
+<title>der die das – Trainer</title>
+
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: #f7d047; color: #1a1a1a;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 20px;
+  }
+  .flag { position: fixed; top: 0; left: 0; right: 0; height: 5px;
+          background: linear-gradient(90deg, #c8102e 0%, #e8663c 50%, #ffce00 100%); z-index: 10; }
+  .container { width: 100%; max-width: 520px; text-align: center; }
+
+  /* ─── Startseite ─── */
+  .title { font-family: Georgia, "Times New Roman", serif; font-size: clamp(30px,8vw,46px); line-height: 1.15; margin-bottom: 6px; color: #1a1a1a; }
+  .title .der { color: #1d4ed8; }
+  .title .die { color: #c8102e; }
+  .title .das { color: #15803d; }
+  .title .sub { display: block; font-size: clamp(18px,4.5vw,26px); color: #1a1a1a; letter-spacing: 6px; text-transform: uppercase; margin-top: 4px; }
+  .subtitle { color: #7a6200; font-size: 14px; margin-bottom: 22px; }
+
+  .legend { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; margin-bottom: 22px; }
+  .legend span { background: #fff; border: 2px solid rgba(0,0,0,0.1); border-radius: 100px; padding: 4px 14px; font-size: 12px; font-weight: 700; }
+  .legend .l-der { color: #1d4ed8; }
+  .legend .l-die { color: #c8102e; }
+  .legend .l-das { color: #15803d; }
+
+  .select-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #c8102e; font-weight: 700; margin-bottom: 10px; }
+  .select-group { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin-bottom: 20px; }
+  .sel-btn { padding: 10px 22px; border-radius: 100px; border: 2px solid rgba(0,0,0,0.15); background: #fff; color: #555; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s; letter-spacing: 0.5px; }
+  .sel-btn:hover:not(:disabled) { border-color: #c8102e; color: #1a1a1a; }
+  .sel-btn.active { background: #c8102e; border-color: #c8102e; color: #fff; }
+  .sel-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+  .sel-btn.future { border-style: dashed; }
+  .coming-soon { font-size: 9px; display: block; letter-spacing: 1px; color: #999; margin-top: 2px; text-transform: uppercase; }
+  .vn { display: block; font-size: 11px; font-weight: 500; font-style: italic; opacity: 0.65; margin-top: 2px; letter-spacing: 0; text-transform: none; }
+  .vocab-count { display: inline-block; background: #fff; border: 2px solid rgba(0,0,0,0.1); padding: 4px 14px; border-radius: 100px; font-size: 12px; color: #c8102e; margin-bottom: 20px; letter-spacing: 1px; font-weight: 600; }
+  .divider { width: 100%; height: 1px; background: rgba(0,0,0,0.12); margin: 20px 0; }
+
+  .btn { padding: 12px 28px; border-radius: 100px; border: none; font-family: inherit; font-size: 14px; font-weight: 600; cursor: pointer; letter-spacing: 0.5px; }
+  .btn-primary { background: #c8102e; color: #fff; }
+  .btn-primary:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-secondary { background: rgba(0,0,0,0.1); color: #1a1a1a; border: 1px solid rgba(0,0,0,0.15); }
+  .btn-secondary:disabled { opacity: 0.35; cursor: not-allowed; }
+  .btn-abort { padding: 9px 24px; border-radius: 100px; border: none; font-family: inherit; font-size: 12px; font-weight: 500; cursor: pointer; background: #6b21a8; color: #fff; letter-spacing: 0.5px; }
+  .hint { font-size: 12px; color: #7a6200; margin-top: 12px; opacity: 0.85; }
+
+  /* ─── Quiz ─── */
+  .header { margin-bottom: 20px; }
+  .trainer-title { font-family: Georgia, serif; font-size: 13px; letter-spacing: 4px; text-transform: uppercase; color: #7a6200; margin-bottom: 6px; }
+  .quiz-topbar { display: flex; justify-content: space-between; align-items: center; }
+  .counter { font-size: 13px; color: #7a6200; font-weight: 600; }
+  .quiz-score { display: flex; gap: 16px; font-size: 16px; font-weight: 700; }
+  .score-right { color: #15803d; }
+  .score-wrong { color: #c8102e; }
+  .progress-track { width: 100%; height: 3px; background: rgba(0,0,0,0.15); border-radius: 2px; margin-bottom: 24px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, #c8102e, #e8663c, #ffce00); border-radius: 2px; transition: width 0.4s ease; }
+
+  .card { background: #fff; border: 3px solid #c8102e; border-radius: 20px; padding: 34px 26px 26px; position: relative; min-height: 190px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: 0 12px 30px rgba(0,0,0,0.18); }
+  .phase-label { font-size: 11px; color: #c8102e; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; margin-bottom: 14px; }
+  .noun { font-family: Georgia, serif; font-size: clamp(34px,9vw,54px); color: #1a1a1a; line-height: 1.1; word-break: break-word; }
+  .solution { font-size: 20px; font-weight: 600; color: #1a1a1a; margin-top: 14px; min-height: 26px; opacity: 0; transition: opacity 0.3s ease; }
+  .solution.visible { opacity: 1; }
+  .solution .art-der { color: #1d4ed8; }
+  .solution .art-die { color: #c8102e; }
+  .solution .art-das { color: #15803d; }
+  .solution .plural { display: block; font-size: 14px; font-weight: 400; color: #888; margin-top: 4px; }
+  .audio-btn { position: absolute; top: 14px; right: 14px; width: 46px; height: 46px; border-radius: 50%; border: none; background: #c8102e; color: #fff; font-size: 20px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.15s; box-shadow: 0 3px 10px rgba(200,16,46,0.35); }
+  .audio-btn:hover { background: #a30d25; }
+  .audio-btn:active { transform: scale(0.9); }
+  .audio-btn.speaking { background: #ffce00; color: #1a1a1a; }
+  .audio-hint { position: absolute; bottom: 12px; right: 18px; font-size: 10px; color: #bbb; letter-spacing: 1px; }
+
+  .quiz-choices { display: flex; gap: 10px; width: 100%; margin-top: 18px; }
+  .quiz-choice { flex: 1; background: #fff; border: 2px solid rgba(0,0,0,0.14); border-radius: 14px; padding: 18px 6px; cursor: pointer; font-family: Georgia, serif; font-size: 22px; font-weight: 700; color: #1a1a1a; transition: all 0.15s; }
+  .quiz-choice:hover:not(:disabled) { border-color: #c8102e; }
+  .quiz-choice:active:not(:disabled) { transform: scale(0.97); }
+  .quiz-choice.correct { border-color: #15803d; background: #dcfce7; color: #14532d; }
+  .quiz-choice.wrong { border-color: #c8102e; background: #fee2e2; color: #7f1d1d; }
+  .quiz-choice.dim { opacity: 0.4; border-color: rgba(0,0,0,0.05); }
+  .quiz-choice:disabled { cursor: default; }
+
+  .feedback { min-height: 24px; margin-top: 16px; font-size: 15px; font-weight: 700; }
+  .feedback.ok { color: #15803d; }
+  .feedback.no { color: #c8102e; }
+  .controls { margin-top: 14px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  .abort-row { margin-top: 12px; }
+
+  /* ─── Ergebnis ─── */
+  .done-icon { font-size: 42px; margin-bottom: 6px; }
+  .done-title { font-family: Georgia, serif; font-size: clamp(24px,6vw,34px); color: #1a1a1a; }
+  .done-sub { color: #7a6200; font-size: 15px; margin-top: 4px; margin-bottom: 14px; }
+  .quiz-result { display: flex; gap: 20px; justify-content: center; font-size: 22px; font-weight: 700; margin-bottom: 18px; }
+  .review-table-wrap { max-height: 60vh; overflow: auto; margin: 8px 0 18px; border-radius: 14px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,0.18); text-align: left; }
+  .review-table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  .review-table th { background: #c8102e; color: #fff; padding: 10px 8px; font-weight: 700; text-align: left; position: sticky; top: 0; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; z-index: 2; }
+  .review-table td { padding: 9px 8px; border-bottom: 1px solid rgba(0,0,0,0.08); vertical-align: middle; color: #1a1a1a; }
+  .review-table td:first-child { width: 34px; text-align: center; font-weight: 700; }
+  .review-table td:last-child { width: 42px; text-align: center; }
+  .review-table tbody tr:nth-child(even) td { background: #fdf6d8; }
+  .rt-art-der { color: #1d4ed8; font-weight: 700; }
+  .rt-art-die { color: #c8102e; font-weight: 700; }
+  .rt-art-das { color: #15803d; font-weight: 700; }
+  .rt-plural { color: #888; font-size: 13px; }
+  .rt-speak { border: none; background: transparent; font-size: 17px; cursor: pointer; padding: 2px 4px; }
+  .done-btns { display: flex; flex-direction: column; gap: 10px; align-items: center; }
+
+  #startScreen, #quizScreen, #doneScreen { display: none; }
+  #startScreen.active, #quizScreen.active, #doneScreen.active { display: block; }
+
+  @media screen and (max-width: 480px) {
+    body { padding: 14px 10px; }
+    .subtitle { font-size: 13px; margin-bottom: 16px; }
+    .legend { margin-bottom: 16px; }
+    .select-group { gap: 7px; margin-bottom: 14px; }
+    .sel-btn { padding: 9px 16px; font-size: 13px; }
+    .card { padding: 30px 16px 22px; min-height: 170px; }
+    .quiz-choice { font-size: 20px; padding: 16px 4px; }
+    .review-table { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<div class="flag"></div>
+<div class="container">
+
+  <!-- ═══ STARTSEITE ═══ -->
+  <div id="startScreen" class="active">
+    <div class="title">
+      <span class="der">der</span> <span class="die">die</span> <span class="das">das</span>
+      <span class="sub">Trainer</span>
+    </div>
+    <p class="subtitle">Schritte plus Neu 1 &middot; Lernwortschatz</p>
+
+    <div class="legend">
+      <span class="l-der">der = blau</span>
+      <span class="l-die">die = rot</span>
+      <span class="l-das">das = gr&uuml;n</span>
+    </div>
+
+    <div class="select-label">Lektion w&auml;hlen</div>
+    <div class="select-group">
+      <button class="sel-btn" data-lek="L1" onclick="selectLektion('L1')">Lektion 1<span class="vn">(B&agrave;i 1)</span></button>
+      <button class="sel-btn" data-lek="L2" onclick="selectLektion('L2')">Lektion 2<span class="vn">(B&agrave;i 2)</span></button>
+      <button class="sel-btn" data-lek="L3" onclick="selectLektion('L3')">Lektion 3<span class="vn">(B&agrave;i 3)</span></button>
+      <button class="sel-btn" data-lek="L4" onclick="selectLektion('L4')">Lektion 4<span class="vn">(B&agrave;i 4)</span></button>
+      <button class="sel-btn" data-lek="L5" onclick="selectLektion('L5')">Lektion 5<span class="vn">(B&agrave;i 5)</span></button>
+      <button class="sel-btn" data-lek="L6" onclick="selectLektion('L6')">Lektion 6<span class="vn">(B&agrave;i 6)</span></button>
+      <button class="sel-btn future" disabled>Lektion 7<span class="vn">(B&agrave;i 7)</span><span class="coming-soon">bald verf&uuml;gbar (s&#7855;p c&oacute;)</span></button>
+    </div>
+
+    <div id="modeSelection" style="display:none">
+      <div class="select-label">Modus w&auml;hlen</div>
+      <div class="select-group">
+        <button class="sel-btn" data-mode="artikel" onclick="selectMode('artikel')">Artikel-Quiz<span class="vn">(Quiz m&#7841;o t&#7915;)</span></button>
+        <button class="sel-btn future" disabled>Wortschatz<span class="vn">(T&#7915; v&#7921;ng)</span><span class="coming-soon">bald verf&uuml;gbar (s&#7855;p c&oacute;)</span></button>
+        <button class="sel-btn future" disabled>Vietnamesisch<span class="vn">(Ti&#7871;ng Vi&#7879;t)</span><span class="coming-soon">bald verf&uuml;gbar (s&#7855;p c&oacute;)</span></button>
+      </div>
+    </div>
+
+    <div id="vocabCountBadge" class="vocab-count" style="display:none"></div>
+
+    <div id="quizSettings" style="display:none">
+      <div class="divider"></div>
+
+      <div class="select-label">Anzahl Nomen</div>
+      <div class="select-group" id="countGroup"></div>
+
+      <div class="select-label">Reihenfolge</div>
+      <div class="select-group">
+        <button class="sel-btn" data-order="zufall" onclick="selectOrder('zufall')">Zufall<span class="vn">(Ng&#7851;u nhi&ecirc;n)</span></button>
+        <button class="sel-btn" data-order="reihe" onclick="selectOrder('reihe')">Reihenfolge<span class="vn">(Theo th&#7913; t&#7921;)</span></button>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" id="startBtn" disabled onclick="startQuiz()">Training starten<span class="vn">(B&#7855;t &#273;&#7847;u)</span></button>
+    <p class="hint">Der Ton kommt nur, wenn du auf den Lautsprecher &#128266; tippst.</p>
+  </div>
+
+  <!-- ═══ QUIZ ═══ -->
+  <div id="quizScreen">
+    <div class="header">
+      <div class="trainer-title" id="quizTitle">Artikel-Quiz</div>
+      <div class="quiz-topbar">
+        <span class="counter" id="quizCounter">1 / ?</span>
+        <div class="quiz-score">
+          <span class="score-right">&#10003; <span id="scoreRight">0</span></span>
+          <span class="score-wrong">&#10007; <span id="scoreWrong">0</span></span>
+        </div>
+      </div>
+    </div>
+    <div class="progress-track"><div class="progress-fill" id="quizProgressFill" style="width:0%"></div></div>
+
+    <div class="card">
+      <button class="audio-btn" id="audioBtn" onclick="speakCurrent()" title="Wort anh&ouml;ren (Nghe t&#7915;)">&#128266;</button>
+      <div class="phase-label">Welcher Artikel?</div>
+      <div class="noun" id="nounWord">&nbsp;</div>
+      <div class="solution" id="solution"></div>
+      <div class="audio-hint">zum H&ouml;ren tippen</div>
+    </div>
+
+    <div class="quiz-choices" id="quizChoices">
+      <button class="quiz-choice" data-art="der" onclick="answer('der')">der<span class="vn">(gi&#7889;ng &#273;&#7921;c)</span></button>
+      <button class="quiz-choice" data-art="die" onclick="answer('die')">die<span class="vn">(gi&#7889;ng c&aacute;i)</span></button>
+      <button class="quiz-choice" data-art="das" onclick="answer('das')">das<span class="vn">(gi&#7889;ng trung)</span></button>
+    </div>
+
+    <div class="feedback" id="feedback"></div>
+
+    <div class="controls">
+      <button class="btn btn-secondary" id="skipBtn" onclick="skipQuestion()">&Uuml;berspringen<span class="vn">(B&#7887; qua)</span></button>
+      <button class="btn btn-primary" id="nextBtn" onclick="nextQuestion()" style="display:none">Weiter &rarr;<span class="vn">(Ti&#7871;p theo)</span></button>
+    </div>
+    <div class="abort-row">
+      <button class="btn-abort" onclick="abortQuiz()">Abbrechen<span class="vn">(H&#7911;y)</span></button>
+    </div>
+  </div>
+
+  <!-- ═══ ERGEBNIS ═══ -->
+  <div id="doneScreen">
+    <div class="done-icon" id="doneIcon">&#127881;</div>
+    <div class="done-title">Geschafft!</div>
+    <p class="done-sub" id="doneSub"></p>
+    <div class="quiz-result">
+      <span class="score-right">&#10003; <span id="doneRight">0</span></span>
+      <span class="score-wrong">&#10007; <span id="doneWrong">0</span></span>
+    </div>
+    <div id="reviewTableWrap" class="review-table-wrap"></div>
+    <div class="done-btns">
+      <button class="btn btn-primary" onclick="repeatAll()">Nochmal (neu gemischt)<span class="vn">(L&agrave;m l&#7841;i)</span></button>
+      <button class="btn btn-secondary" id="repeatWrongBtn" onclick="repeatWrong()">Nur Fehler &uuml;ben<span class="vn">(Ch&#7881; t&#7915; sai)</span></button>
+      <button class="btn-abort" onclick="abortQuiz()">Neue Auswahl<span class="vn">(Ch&#7885;n l&#7841;i)</span></button>
+    </div>
+  </div>
+
+</div>
+<script>
+/* ══════════════════════════════════════════════════════════════
+   Nomen aus dem Lernwortschatz "Schritte plus Neu 1", Lektionen 1–6
+   Quellen: "Lek 1 LWS .pdf", "00 LWS LEK 2 komplett.pdf",
+            "SPN 1 LWS LEK 4 komplett.pdf" (enthält Lektion 3),
+            "LWS LEK 4.pdf", "LWS Lek 5 .pdf", "Lek 6 LWS.pdf"
+   Nicht aufgenommen: Nomen nur im Plural (die Eltern, die Möbel …)
+   und Nomen mit zwei Artikeln (der/das Joghurt, der/das Ketchup).
+   art  = der | die | das
+   plural = Pluralform laut Lernwortschatz
+   ══════════════════════════════════════════════════════════════ */
+const LEKTION_1 = [
+  { wort: "Name",           art: "der", plural: "die Namen" },
+  { wort: "Herr",           art: "der", plural: "die Herren" },
+  { wort: "Kind",           art: "das", plural: "die Kinder" },
+  { wort: "Dame",           art: "die", plural: "die Damen" },
+  { wort: "Musik",          art: "die", plural: "nur Singular" },
+  { wort: "Frau",           art: "die", plural: "die Frauen" },
+  { wort: "Papa",           art: "der", plural: "die Papas" },
+  { wort: "Entschuldigung", art: "die", plural: "die Entschuldigungen" },
+  { wort: "Schweiz",        art: "die", plural: "nur Singular" },
+  { wort: "Sprache",        art: "die", plural: "die Sprachen" },
+  { wort: "Buchstabe",      art: "der", plural: "die Buchstaben" },
+  { wort: "Alphabet",       art: "das", plural: "nur Singular" },
+  { wort: "Firma",          art: "die", plural: "die Firmen" },
+  { wort: "Adresse",        art: "die", plural: "die Adressen" },
+  { wort: "Visitenkarte",   art: "die", plural: "die Visitenkarten" },
+  { wort: "Vorname",        art: "der", plural: "die Vornamen" },
+  { wort: "Familienname",   art: "der", plural: "die Familiennamen" },
+  { wort: "Straße",         art: "die", plural: "die Straßen" },
+  { wort: "Stadt",          art: "die", plural: "die Städte" },
+  { wort: "Land",           art: "das", plural: "die Länder" },
+  { wort: "E-Mail",         art: "die", plural: "die E-Mails" },
+  { wort: "Telefon",        art: "das", plural: "die Telefone" },
+  { wort: "Formular",       art: "das", plural: "die Formulare" },
+  { wort: "Kurs",           art: "der", plural: "die Kurse" },
+  { wort: "Fremdsprache",   art: "die", plural: "die Fremdsprachen" },
+  { wort: "Anmeldung",      art: "die", plural: "die Anmeldungen" },
+  { wort: "Postleitzahl",   art: "die", plural: "die Postleitzahlen" },
+  { wort: "Türkei",         art: "die", plural: "nur Singular" }
+];
+
+const LEKTION_2 = [
+  { wort: "Park",          art: "der", plural: "die Parks" },
+  { wort: "Pause",         art: "die", plural: "die Pausen" },
+  { wort: "Familie",       art: "die", plural: "die Familien" },
+  { wort: "Vater",         art: "der", plural: "die Väter" },
+  { wort: "Mutter",        art: "die", plural: "die Mütter" },
+  { wort: "Bruder",        art: "der", plural: "die Brüder" },
+  { wort: "Jahr",          art: "das", plural: "die Jahre" },
+  { wort: "Enkel",         art: "der", plural: "die Enkel" },
+  { wort: "Enkelin",       art: "die", plural: "die Enkelinnen" },
+  { wort: "Tochter",       art: "die", plural: "die Töchter" },
+  { wort: "Sohn",          art: "der", plural: "die Söhne" },
+  { wort: "Schwester",     art: "die", plural: "die Schwestern" },
+  { wort: "Oma",           art: "die", plural: "die Omas" },
+  { wort: "Mann",          art: "der", plural: "die Männer" },
+  { wort: "Opa",           art: "der", plural: "die Opas" },
+  { wort: "Ehemann",       art: "der", plural: "die Ehemänner" },
+  { wort: "Ehefrau",       art: "die", plural: "die Ehefrauen" },
+  { wort: "Zahl",          art: "die", plural: "die Zahlen" },
+  { wort: "Nummer",        art: "die", plural: "die Nummern" },
+  { wort: "Geburtsort",    art: "der", plural: "die Geburtsorte" },
+  { wort: "Wohnort",       art: "der", plural: "die Wohnorte" },
+  { wort: "Familienstand", art: "der", plural: "nur Singular" },
+  { wort: "Alter",         art: "das", plural: "die Alter" },
+  { wort: "Norden",        art: "der", plural: "nur Singular" },
+  { wort: "Osten",         art: "der", plural: "nur Singular" },
+  { wort: "Süden",         art: "der", plural: "nur Singular" },
+  { wort: "Westen",        art: "der", plural: "nur Singular" },
+  { wort: "Hauptstadt",    art: "die", plural: "die Hauptstädte" },
+  { wort: "Lehrer",        art: "der", plural: "die Lehrer" },
+  { wort: "Lehrerin",      art: "die", plural: "die Lehrerinnen" }
+];
+
+const LEKTION_3 = [
+  { wort: "Banane",        art: "die", plural: "die Bananen" },
+  { wort: "Butter",        art: "die", plural: "nur Singular" },
+  { wort: "Ei",            art: "das", plural: "die Eier" },
+  { wort: "Mehl",          art: "das", plural: "nur Singular" },
+  { wort: "Milch",         art: "die", plural: "nur Singular" },
+  { wort: "Zucker",        art: "der", plural: "nur Singular" },
+  { wort: "Pfannkuchen",   art: "der", plural: "die Pfannkuchen" },
+  { wort: "Schokolade",    art: "die", plural: "nur Singular" },
+  { wort: "Hunger",        art: "der", plural: "nur Singular" },
+  { wort: "Euro",          art: "der", plural: "nur Singular" },
+  { wort: "Fleisch",       art: "das", plural: "nur Singular" },
+  { wort: "Bier",          art: "das", plural: "nur Singular" },
+  { wort: "Käse",          art: "der", plural: "nur Singular" },
+  { wort: "Salz",          art: "das", plural: "nur Singular" },
+  { wort: "Tee",           art: "der", plural: "die Tees" },
+  { wort: "Brot",          art: "das", plural: "die Brote" },
+  { wort: "Wein",          art: "der", plural: "die Weine" },
+  { wort: "Mineralwasser", art: "das", plural: "nur Singular" },
+  { wort: "Reis",          art: "der", plural: "nur Singular" },
+  { wort: "Fisch",         art: "der", plural: "die Fische" },
+  { wort: "Apfel",         art: "der", plural: "die Äpfel" },
+  { wort: "Orange",        art: "die", plural: "die Orangen" },
+  { wort: "Kuchen",        art: "der", plural: "die Kuchen" },
+  { wort: "Kaffee",        art: "der", plural: "die Kaffees" },
+  { wort: "Saft",          art: "der", plural: "die Säfte" },
+  { wort: "Brötchen",      art: "das", plural: "die Brötchen" },
+  { wort: "Würstchen",     art: "das", plural: "die Würstchen" },
+  { wort: "Birne",         art: "die", plural: "die Birnen" },
+  { wort: "Tomate",        art: "die", plural: "die Tomaten" },
+  { wort: "Kartoffel",     art: "die", plural: "die Kartoffeln" },
+  { wort: "Zwiebel",       art: "die", plural: "die Zwiebeln" },
+  { wort: "Regal",         art: "das", plural: "die Regale" },
+  { wort: "Preis",         art: "der", plural: "die Preise" },
+  { wort: "Cent",          art: "der", plural: "nur Singular" },
+  { wort: "Prospekt",      art: "der", plural: "die Prospekte" },
+  { wort: "Sonderangebot", art: "das", plural: "die Sonderangebote" },
+  { wort: "Lebensmittel",  art: "das", plural: "die Lebensmittel" },
+  { wort: "Kilogramm",     art: "das", plural: "nur Singular" },
+  { wort: "Gramm",         art: "das", plural: "nur Singular" },
+  { wort: "Pfund",         art: "das", plural: "nur Singular" },
+  { wort: "Liter",         art: "der", plural: "die Liter" },
+  { wort: "Flasche",       art: "die", plural: "die Flaschen" },
+  { wort: "Dose",          art: "die", plural: "die Dosen" },
+  { wort: "Sahne",         art: "die", plural: "nur Singular" },
+  { wort: "Wurst",         art: "die", plural: "die Würste" },
+  { wort: "Hackfleisch",   art: "das", plural: "nur Singular" },
+  { wort: "Verkäufer",     art: "der", plural: "die Verkäufer" },
+  { wort: "Verkäuferin",   art: "die", plural: "die Verkäuferinnen" },
+  { wort: "Kunde",         art: "der", plural: "die Kunden" },
+  { wort: "Kundin",        art: "die", plural: "die Kundinnen" },
+  { wort: "Laden",         art: "der", plural: "die Läden" },
+  { wort: "Obst",          art: "das", plural: "nur Singular" },
+  { wort: "Gemüse",        art: "das", plural: "die Gemüse" },
+  { wort: "Bäckerei",      art: "die", plural: "die Bäckereien" },
+  { wort: "Rezept",        art: "das", plural: "die Rezepte" },
+  { wort: "Wasser",        art: "das", plural: "nur Singular" },
+  { wort: "Pfeffer",       art: "der", plural: "nur Singular" }
+];
+
+const LEKTION_4 = [
+  { wort: "Wohnung",      art: "die", plural: "die Wohnungen" },
+  { wort: "Lampe",        art: "die", plural: "die Lampen" },
+  { wort: "Zimmer",       art: "das", plural: "die Zimmer" },
+  { wort: "Küche",        art: "die", plural: "die Küchen" },
+  { wort: "Bad",          art: "das", plural: "die Bäder" },
+  { wort: "Flur",         art: "der", plural: "die Flure" },
+  { wort: "Toilette",     art: "die", plural: "die Toiletten" },
+  { wort: "Balkon",       art: "der", plural: "die Balkone" },
+  { wort: "Wohnzimmer",   art: "das", plural: "die Wohnzimmer" },
+  { wort: "Haus",         art: "das", plural: "die Häuser" },
+  { wort: "Monat",        art: "der", plural: "die Monate" },
+  { wort: "Schrank",      art: "der", plural: "die Schränke" },
+  { wort: "Kühlschrank",  art: "der", plural: "die Kühlschränke" },
+  { wort: "Sofa",         art: "das", plural: "die Sofas" },
+  { wort: "Tisch",        art: "der", plural: "die Tische" },
+  { wort: "Stuhl",        art: "der", plural: "die Stühle" },
+  { wort: "Bett",         art: "das", plural: "die Betten" },
+  { wort: "Fernseher",    art: "der", plural: "die Fernseher" },
+  { wort: "Dusche",       art: "die", plural: "die Duschen" },
+  { wort: "Herd",         art: "der", plural: "die Herde" },
+  { wort: "Badewanne",    art: "die", plural: "die Badewannen" },
+  { wort: "Teppich",      art: "der", plural: "die Teppiche" },
+  { wort: "Sessel",       art: "der", plural: "die Sessel" },
+  { wort: "Gerät",        art: "das", plural: "die Geräte" },
+  { wort: "Farbe",        art: "die", plural: "die Farben" },
+  { wort: "Zentimeter",   art: "der", plural: "die Zentimeter" },
+  { wort: "Handy",        art: "das", plural: "die Handys" },
+  { wort: "Arbeit",       art: "die", plural: "nur Singular" },
+  { wort: "Anzeige",      art: "die", plural: "die Anzeigen" },
+  { wort: "Ehepaar",      art: "das", plural: "die Ehepaare" },
+  { wort: "Garten",       art: "der", plural: "die Gärten" },
+  { wort: "Apartment",    art: "das", plural: "die Apartments" },
+  { wort: "Raum",         art: "der", plural: "die Räume" },
+  { wort: "Stock",        art: "der", plural: "nur Singular" },
+  { wort: "Anruf",        art: "der", plural: "die Anrufe" },
+  { wort: "TV",           art: "das", plural: "die TVs" },
+  { wort: "Garage",       art: "die", plural: "die Garagen" },
+  { wort: "Quadratmeter", art: "der", plural: "die Quadratmeter" },
+  { wort: "Miete",        art: "die", plural: "die Mieten" },
+  { wort: "Computer",     art: "der", plural: "die Computer" },
+  { wort: "Schreibtisch", art: "der", plural: "die Schreibtische" },
+  { wort: "Meter",        art: "der", plural: "die Meter" },
+  { wort: "Regal",        art: "das", plural: "die Regale" }
+];
+
+const LEKTION_5 = [
+  { wort: "Präsentation", art: "die", plural: "die Präsentationen" },
+  { wort: "Supermarkt",   art: "der", plural: "die Supermärkte" },
+  { wort: "Viertel",      art: "das", plural: "die Viertel" },
+  { wort: "Uhr",          art: "die", plural: "die Uhren" },
+  { wort: "Intensivkurs", art: "der", plural: "die Intensivkurse" },
+  { wort: "Montag",       art: "der", plural: "die Montage" },
+  { wort: "Dienstag",     art: "der", plural: "die Dienstage" },
+  { wort: "Mittwoch",     art: "der", plural: "die Mittwoche" },
+  { wort: "Donnerstag",   art: "der", plural: "die Donnerstage" },
+  { wort: "Freitag",      art: "der", plural: "die Freitage" },
+  { wort: "Samstag",      art: "der", plural: "die Samstage" },
+  { wort: "Sonntag",      art: "der", plural: "die Sonntage" },
+  { wort: "Party",        art: "die", plural: "die Partys" },
+  { wort: "Zeit",         art: "die", plural: "nur Singular" },
+  { wort: "Fußball",      art: "der", plural: "nur Singular" },
+  { wort: "Hausaufgabe",  art: "die", plural: "die Hausaufgaben" },
+  { wort: "Mama",         art: "die", plural: "die Mamas" },
+  { wort: "Wochenende",   art: "das", plural: "die Wochenenden" },
+  { wort: "Woche",        art: "die", plural: "die Wochen" },
+  { wort: "Mittag",       art: "der", plural: "die Mittage" },
+  { wort: "Morgen",       art: "der", plural: "die Morgen" },
+  { wort: "Abend",        art: "der", plural: "die Abende" },
+  { wort: "Nachmittag",   art: "der", plural: "die Nachmittage" },
+  { wort: "Vormittag",    art: "der", plural: "die Vormittage" },
+  { wort: "Nacht",        art: "die", plural: "die Nächte" },
+  { wort: "Kino",         art: "das", plural: "die Kinos" },
+  { wort: "Sport",        art: "der", plural: "nur Singular" },
+  { wort: "Pizza",        art: "die", plural: "die Pizzen" },
+  { wort: "Termin",       art: "der", plural: "die Termine" },
+  { wort: "Kindergarten", art: "der", plural: "die Kindergärten" },
+  { wort: "Geschäft",     art: "das", plural: "die Geschäfte" },
+  { wort: "Bibliothek",   art: "die", plural: "die Bibliotheken" },
+  { wort: "Praxis",       art: "die", plural: "die Praxen" },
+  { wort: "Tag",          art: "der", plural: "die Tage" },
+  { wort: "Kita",         art: "die", plural: "die Kitas" },
+  { wort: "Beispiel",     art: "das", plural: "die Beispiele" },
+  { wort: "Freund",       art: "der", plural: "die Freunde" },
+  { wort: "Freundin",     art: "die", plural: "die Freundinnen" }
+];
+
+const LEKTION_6 = [
+  { wort: "Ausflug",       art: "der", plural: "die Ausflüge" },
+  { wort: "Auto",          art: "das", plural: "die Autos" },
+  { wort: "Picknick",      art: "das", plural: "die Picknicks" },
+  { wort: "Gitarre",       art: "die", plural: "die Gitarren" },
+  { wort: "Wetter",        art: "das", plural: "nur Singular" },
+  { wort: "Sonne",         art: "die", plural: "nur Singular" },
+  { wort: "Wolke",         art: "die", plural: "die Wolken" },
+  { wort: "Durst",         art: "der", plural: "nur Singular" },
+  { wort: "Grad",          art: "das", plural: "nur Singular" },
+  { wort: "Wetterbericht", art: "der", plural: "die Wetterberichte" },
+  { wort: "Mitte",         art: "die", plural: "nur Singular" },
+  { wort: "Temperatur",    art: "die", plural: "die Temperaturen" },
+  { wort: "Regen",         art: "der", plural: "nur Singular" },
+  { wort: "Schnee",        art: "der", plural: "nur Singular" },
+  { wort: "Radio",         art: "das", plural: "die Radios" },
+  { wort: "Internet",      art: "das", plural: "nur Singular" },
+  { wort: "Sommer",        art: "der", plural: "die Sommer" },
+  { wort: "Frühling",      art: "der", plural: "die Frühlinge" },
+  { wort: "Herbst",        art: "der", plural: "die Herbste" },
+  { wort: "Winter",        art: "der", plural: "die Winter" },
+  { wort: "Wind",          art: "der", plural: "die Winde" },
+  { wort: "Speisekarte",   art: "die", plural: "die Speisekarten" },
+  { wort: "Hamburger",     art: "der", plural: "die Hamburger" },
+  { wort: "Speise",        art: "die", plural: "die Speisen" },
+  { wort: "Portion",       art: "die", plural: "die Portionen" },
+  { wort: "Salat",         art: "der", plural: "die Salate" },
+  { wort: "Schinken",      art: "der", plural: "die Schinken" },
+  { wort: "Getränk",       art: "das", plural: "die Getränke" },
+  { wort: "Cola",          art: "die", plural: "die Colas" },
+  { wort: "Hund",          art: "der", plural: "die Hunde" },
+  { wort: "Eis",           art: "das", plural: "nur Singular" },
+  { wort: "Fahrrad",       art: "das", plural: "die Fahrräder" },
+  { wort: "Freizeit",      art: "die", plural: "nur Singular" },
+  { wort: "Hobby",         art: "das", plural: "die Hobbys" },
+  { wort: "Krimi",         art: "der", plural: "die Krimis" },
+  { wort: "Film",          art: "der", plural: "die Filme" },
+  { wort: "Grill",         art: "der", plural: "die Grills" },
+  { wort: "Beruf",         art: "der", plural: "die Berufe" },
+  { wort: "Foto",          art: "das", plural: "die Fotos" },
+  { wort: "Spaß",          art: "der", plural: "nur Singular" },
+  { wort: "Smartphone",    art: "das", plural: "die Smartphones" },
+  { wort: "Würfel",        art: "der", plural: "die Würfel" },
+  { wort: "Spiel",         art: "das", plural: "die Spiele" },
+  { wort: "Problem",       art: "das", plural: "die Probleme" }
+];
+
+const LEKTIONEN = { L1: LEKTION_1, L2: LEKTION_2, L3: LEKTION_3, L4: LEKTION_4, L5: LEKTION_5, L6: LEKTION_6 };
+
+/* ─── Zustand ─── */
+let selLektion = null, selMode = null, selCount = null, selOrder = null;
+let pool = [], queue = [], idx = 0, right = 0, wrong = 0, answered = false, results = [];
+
+const synth = window.speechSynthesis;
+let germanVoice = null;
+
+function loadVoice() {
+  const voices = synth.getVoices();
+  germanVoice = voices.find(v => v.lang === 'de-DE' && /Anna|Petra|Markus|Helena|Google/i.test(v.name))
+             || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('de'))
+             || null;
+}
+loadVoice();
+if (synth.onvoiceschanged !== undefined) synth.onvoiceschanged = loadVoice;
+
+function speakText(text, btn) {
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = 'de-DE';
+  u.rate = 0.85;
+  if (germanVoice) u.voice = germanVoice;
+  if (btn) {
+    btn.classList.add('speaking');
+    u.onend = u.onerror = () => btn.classList.remove('speaking');
+  }
+  synth.speak(u);
+}
+
+/* ─── Startseite ─── */
+function markActive(selector, attr, value) {
+  document.querySelectorAll(selector).forEach(b => b.classList.toggle('active', b.dataset[attr] === value));
+}
+
+function selectLektion(l) {
+  selLektion = l;
+  markActive('[data-lek]', 'lek', l);
+  document.getElementById('modeSelection').style.display = 'block';
+  updateStart();
+}
+
+function selectMode(m) {
+  selMode = m;
+  markActive('[data-mode]', 'mode', m);
+  const all = LEKTIONEN[selLektion] || [];
+  const badge = document.getElementById('vocabCountBadge');
+  badge.textContent = all.length + ' Nomen in Lektion ' + selLektion.slice(1);
+  badge.style.display = 'inline-block';
+  buildCountGroup(all.length);
+  document.getElementById('quizSettings').style.display = 'block';
+  updateStart();
+}
+
+function buildCountGroup(total) {
+  const group = document.getElementById('countGroup');
+  group.innerHTML = '';
+  const options = [10, 20, 30, 40, total].filter((v, i, a) => v <= total && a.indexOf(v) === i);
+  options.forEach(n => {
+    const b = document.createElement('button');
+    b.className = 'sel-btn';
+    b.dataset.count = String(n);
+    b.innerHTML = (n === total)
+      ? 'Alle (' + total + ')<span class="vn">(T&#7845;t c&#7843;)</span>'
+      : String(n) + '<span class="vn">(' + n + ' t&#7915;)</span>';
+    b.onclick = () => selectCount(n);
+    group.appendChild(b);
+  });
+}
+
+function selectCount(n) {
+  selCount = n;
+  markActive('[data-count]', 'count', String(n));
+  updateStart();
+}
+
+function selectOrder(o) {
+  selOrder = o;
+  markActive('[data-order]', 'order', o);
+  updateStart();
+}
+
+function updateStart() {
+  document.getElementById('startBtn').disabled = !(selLektion && selMode && selCount && selOrder);
+}
+
+function showScreen(id) {
+  ['startScreen', 'quizScreen', 'doneScreen'].forEach(s =>
+    document.getElementById(s).classList.toggle('active', s === id));
+  window.scrollTo(0, 0);
+}
+
+/* ─── Quiz ─── */
+function shuffle(a) {
+  const b = a.slice();
+  for (let i = b.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [b[i], b[j]] = [b[j], b[i]];
+  }
+  return b;
+}
+
+function startQuiz() {
+  document.getElementById('quizTitle').textContent = 'Artikel-Quiz · Lektion ' + selLektion.slice(1);
+  pool = LEKTIONEN[selLektion].slice();
+  const ordered = (selOrder === 'zufall') ? shuffle(pool) : pool;
+  queue = ordered.slice(0, selCount);
+  runQueue();
+}
+
+function runQueue() {
+  idx = 0; right = 0; wrong = 0; results = [];
+  document.getElementById('scoreRight').textContent = '0';
+  document.getElementById('scoreWrong').textContent = '0';
+  showScreen('quizScreen');
+  renderQuestion();
+}
+
+function current() { return queue[idx]; }
+
+function renderQuestion() {
+  answered = false;
+  const w = current();
+  document.getElementById('nounWord').textContent = w.wort;
+  document.getElementById('quizCounter').textContent = (idx + 1) + ' / ' + queue.length;
+  document.getElementById('quizProgressFill').style.width = (idx / queue.length * 100) + '%';
+
+  const sol = document.getElementById('solution');
+  sol.classList.remove('visible');
+  sol.innerHTML = '';
+
+  const fb = document.getElementById('feedback');
+  fb.textContent = '';
+  fb.className = 'feedback';
+
+  document.querySelectorAll('.quiz-choice').forEach(b => {
+    b.className = 'quiz-choice';
+    b.disabled = false;
+  });
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('skipBtn').style.display = 'inline-block';
+}
+
+function answer(art) {
+  if (answered) return;
+  answered = true;
+  const w = current();
+  const ok = (art === w.art);
+
+  document.querySelectorAll('.quiz-choice').forEach(b => {
+    b.disabled = true;
+    if (b.dataset.art === w.art) b.classList.add('correct');
+    else if (b.dataset.art === art) b.classList.add('wrong');
+    else b.classList.add('dim');
+  });
+
+  if (ok) { right++; } else { wrong++; }
+  document.getElementById('scoreRight').textContent = right;
+  document.getElementById('scoreWrong').textContent = wrong;
+
+  const fb = document.getElementById('feedback');
+  fb.textContent = ok ? 'Richtig!' : 'Leider falsch.';
+  fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+
+  revealSolution(w);
+  results.push({ wort: w, gewaehlt: art, ok: ok });
+
+  document.getElementById('skipBtn').style.display = 'none';
+  const nb = document.getElementById('nextBtn');
+  nb.innerHTML = (idx + 1 < queue.length)
+    ? 'Weiter →<span class="vn">(Tiếp theo)</span>'
+    : 'Ergebnis →<span class="vn">(Kết quả)</span>';
+  nb.style.display = 'inline-block';
+  nb.focus();
+}
+
+function revealSolution(w) {
+  const sol = document.getElementById('solution');
+  sol.innerHTML = '<span class="art-' + w.art + '">' + w.art + '</span> ' + w.wort +
+                  '<span class="plural">Plural: ' + w.plural + '</span>';
+  sol.classList.add('visible');
+}
+
+function skipQuestion() {
+  if (answered) return;
+  const w = current();
+  answered = true;
+  wrong++;
+  document.getElementById('scoreWrong').textContent = wrong;
+  document.querySelectorAll('.quiz-choice').forEach(b => {
+    b.disabled = true;
+    b.classList.add(b.dataset.art === w.art ? 'correct' : 'dim');
+  });
+  const fb = document.getElementById('feedback');
+  fb.textContent = 'Übersprungen';
+  fb.className = 'feedback no';
+  revealSolution(w);
+  results.push({ wort: w, gewaehlt: '–', ok: false });
+  document.getElementById('skipBtn').style.display = 'none';
+  const nb = document.getElementById('nextBtn');
+  nb.innerHTML = (idx + 1 < queue.length)
+    ? 'Weiter →<span class="vn">(Tiếp theo)</span>'
+    : 'Ergebnis →<span class="vn">(Kết quả)</span>';
+  nb.style.display = 'inline-block';
+}
+
+function nextQuestion() {
+  synth.cancel();
+  idx++;
+  if (idx >= queue.length) { showDone(); return; }
+  renderQuestion();
+}
+
+function speakCurrent() {
+  const w = current();
+  if (!w) return;
+  const text = answered ? (w.art + ' ' + w.wort) : w.wort;
+  speakText(text, document.getElementById('audioBtn'));
+}
+
+function abortQuiz() {
+  synth.cancel();
+  showScreen('startScreen');
+}
+
+/* ─── Ergebnis ─── */
+function showDone() {
+  document.getElementById('quizProgressFill').style.width = '100%';
+  document.getElementById('doneRight').textContent = right;
+  document.getElementById('doneWrong').textContent = wrong;
+
+  const pct = queue.length ? Math.round(right / queue.length * 100) : 0;
+  document.getElementById('doneSub').textContent = right + ' von ' + queue.length + ' richtig (' + pct + ' %)';
+  document.getElementById('doneIcon').textContent =
+    pct === 100 ? '🏆' : pct >= 80 ? '🎉' : pct >= 50 ? '👍' : '📚';
+
+  buildReviewTable();
+  document.getElementById('repeatWrongBtn').disabled = (wrong === 0);
+  showScreen('doneScreen');
+}
+
+function buildReviewTable() {
+  let html = '<table class="review-table"><thead><tr>' +
+             '<th></th><th>Nomen</th><th>Plural</th><th></th>' +
+             '</tr></thead><tbody>';
+  results.forEach(r => {
+    const w = r.wort;
+    html += '<tr>' +
+      '<td>' + (r.ok ? '<span style="color:#15803d">✓</span>' : '<span style="color:#c8102e">✗</span>') + '</td>' +
+      '<td><span class="rt-art-' + w.art + '">' + w.art + '</span> ' + w.wort + '</td>' +
+      '<td class="rt-plural">' + w.plural + '</td>' +
+      '<td><button class="rt-speak" onclick="speakText(\'' + w.art + ' ' + w.wort + '\')" title="anhören">🔊</button></td>' +
+      '</tr>';
+  });
+  html += '</tbody></table>';
+  document.getElementById('reviewTableWrap').innerHTML = html;
+}
+
+function repeatAll() {
+  queue = shuffle(queue);
+  runQueue();
+}
+
+function repeatWrong() {
+  const falsche = results.filter(r => !r.ok).map(r => r.wort);
+  if (!falsche.length) return;
+  queue = shuffle(falsche);
+  runQueue();
+}
+
+</script>
+</body>
+</html>
